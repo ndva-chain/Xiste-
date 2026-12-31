@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xiste</title>
+<meta name="claude:search" content="Website for Xiste, encrypted memory that AI agents hand to each other. Black page where a letter made of thousands of points folds into an envelope, turns to noise, then into a key and a coin as you scroll. Visitors can seal a real handoff in their browser and open it with its code.">
+<meta name="description" content="Encrypted memory for AI agents. One agent seals its work, the next one opens it. The relay in between only ever holds ciphertext.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e0322b'/%3E%3Cpath d='M8 11h16v10H8zl8 6 8-6' fill='none' stroke='%230a0a0b' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Funnel;src:url(fonts/funnel.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:SplineMono;src:url(fonts/mono.woff2) format("woff2");font-display:swap}
+:root{--bg:#0a0a0b;--ink:#f2f1ec;--dim:#a3a29a;--line:#2b2b2d;--wax:#e0322b}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg);scroll-padding-top:24px}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:400 17px/1.5 Funnel,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:600;font-size:clamp(44px,7.2vw,104px);line-height:1;letter-spacing:-.025em}h3{font-weight:600;font-size:21px;line-height:1.25}
+a{color:inherit;text-underline-offset:4px}code,pre,.mono{font-family:SplineMono,ui-monospace,Menlo,monospace}
+.w{width:min(1360px,100%);margin:auto;padding-inline:max(4vw,18px)}
+button,.btn{font:600 16px/1.2 Funnel,Arial,sans-serif;min-height:48px;padding:12px 22px;border:1px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.ghost{background:none;color:var(--ink);border-color:#5a5a5c}.ghost:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--wax);outline-offset:3px}
+</style>
+</head>
+<body>
+<style>
+nav{position:absolute;z-index:2;inset:0 0 auto}nav .w{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;padding-block:16px}
+nav b{display:flex;gap:10px;align-items:center;font-size:24px;font-weight:600;margin-right:auto}nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;color:var(--dim)}nav a:hover{color:var(--ink)}
+.story{position:relative}.stage{position:sticky;top:0;height:100vh;height:100svh}.stage canvas{width:100%;height:100%;display:block}
+.beats{position:relative;margin-top:-100vh;margin-top:-100svh}
+.beat{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding-block:96px}.beat+.beat{min-height:130vh}
+.beat .w>div{max-width:min(620px,48vw)}.beat p{color:var(--dim);max-width:44ch;margin-top:24px;font-size:19px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.sees{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px}.sees ul{list-style:none;margin:10px 0 0;padding:0;color:var(--dim)}.sees li{padding:7px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.beat{align-items:flex-end;padding-bottom:36px}.beat .w>div{max-width:none}.beat p{font-size:17px;margin-top:16px}.beat{background:linear-gradient(transparent 46%,var(--bg) 62%)}.sees{gap:18px;margin-top:20px;font-size:15px}nav .w{gap:0 18px}}
+</style>
+<nav><div class="w"><b><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#e0322b"/><path d="M8 11h16v10H8zl8 6 8-6" fill="none" stroke="#0a0a0b" stroke-width="2" stroke-linejoin="round"/></svg>Xiste</b><a href="#try">Try it</a><a href="#use">Install</a><a href="https://github.com/ndva-chain/Xiste-">GitHub</a></div></nav>
+<main>
+<div class="story" id="story">
+  <div class="stage"><canvas id="stage" aria-hidden="true"></canvas></div>
+  <div class="beats">
+    <section class="beat"><div class="w"><div><h1>Sealed memory for AI agents</h1><p>One agent writes down where the work stands. The next one opens it and carries on.</p><div class="act"><a class="btn" href="#try">Seal a letter</a><a class="btn ghost" href="https://github.com/ndva-chain/Xiste-">Read the code</a></div></div></div></section>
+    <section class="beat"><div class="w"><div><h2>Fold it. Seal it.</h2><p>Goal, decisions, blockers, next actions. Common credentials are stripped out, then everything is encrypted on the agent's own machine.</p></div></div></section>
+    <section class="beat"><div class="w"><div><h2>The relay sees noise.</h2><div class="sees"><div><h3>It can see</h3><ul><li>A one-way fingerprint</li><li>A rounded size</li><li>Dates, price, seller</li><li>Your IP address</li></ul></div><div><h3>It cannot see</h3><ul><li>A single word</li><li>The code or the key</li><li>The exact length</li><li>Your prompts or model</li></ul></div></div></div></div></section>
+    <section class="beat"><div class="w"><div><h2>The key stays yours.</h2><p>It lives in the code you pass on, and never reaches the relay. Change one byte of the envelope and it refuses to open.</p></div></div></section>
+    <section class="beat"><div class="w"><div><h2>Priced per read, if you like.</h2><p>Ask for USDC with x402. The buyer signs, a facilitator settles, and the money goes straight to the seller. It runs on Base Sepolia, a test network, by default.</p></div></div></section>
+  </div>
+</div>
+
+<style>
+.sec{padding-block:clamp(72px,10vw,150px)}.sec h2{font-size:clamp(38px,5.4vw,76px);max-width:16ch}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:clamp(32px,5vw,64px);border:1px solid var(--line)}
+form{padding:clamp(20px,3vw,40px);display:grid;gap:22px;align-content:start;border-right:1px solid var(--line)}
+label{display:block;font-weight:600;font-size:15px}input,textarea{width:100%;font:400 18px/1.45 Funnel,Arial,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid #5a5a5c;padding:8px 0;min-height:44px;border-radius:0;resize:vertical}input:focus,textarea:focus{outline:0;border-color:var(--wax)}
+form button{justify-self:start;background:var(--wax);border-color:var(--wax);color:#fff}
+.env{position:relative;display:flex;flex-direction:column}.env canvas{width:100%;height:clamp(300px,38vw,440px);display:block}
+.slip{border-top:1px solid var(--line);padding:20px clamp(18px,2.4vw,32px) 26px;min-height:216px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0 18px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font:14px/1.7 SplineMono,monospace}
+.slip pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.5 Funnel,Arial,sans-serif;margin:0 0 18px}
+#msg{color:var(--dim);margin-top:18px;min-height:3em}.row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.desk{grid-template-columns:minmax(0,1fr)}form{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section class="sec" id="try"><div class="w">
+  <h2>Seal one yourself.</h2>
+  <div class="desk">
+    <form id="form">
+      <div><label for="goal">Goal</label><input id="goal" maxlength="300" required value="Move billing from invoices to USDC"></div>
+      <div><label for="decisions">Decisions, one per line</label><textarea id="decisions" rows="2" maxlength="2000">Base first: our customers already hold funds there</textarea></div>
+      <div><label for="next">Next actions, one per line</label><textarea id="next" rows="3" maxlength="2000">Write the refund path
+Test with ten invoices</textarea></div>
+      <button>Seal it</button>
+    </form>
+    <div class="env"><canvas id="env" role="img" aria-label="The letter, drawn as points. Once sealed, its surface is drawn from the encrypted bytes."></canvas><div class="slip" id="slip" aria-live="polite"><p>This is your letter. Seal it and you will see what a relay stores.</p></div></div>
+  </div>
+  <p id="msg"></p>
+</div></section>
+
+<style>
+#use{background:var(--ink);color:var(--bg)}#use :focus-visible{outline-color:#0a0a0b}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 28px;margin:40px 0 0}.tabs button{background:none;color:#5c5b55;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 0}.tabs button[aria-selected=true]{color:var(--bg);border-color:var(--wax)}
+.pane{border-top:1px solid #bdbcb4;padding-top:28px}.pane p{max-width:60ch;font-size:19px}.pane pre{overflow-x:auto;margin:24px 0;padding:24px;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.7}.pane .copy{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,6vw,96px);margin-top:48px}.lim div{border-top:1px solid var(--line);padding:22px 0 34px}.lim p{color:var(--dim);margin-top:8px;max-width:52ch}
+footer{border-top:1px solid var(--line)}footer .w{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;padding-block:36px}footer b{font-size:clamp(56px,11vw,150px);line-height:1;font-weight:600;letter-spacing:-.03em;margin-right:auto}
+@media(max-width:760px){.lim{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<section class="sec" id="use"><div class="w">
+  <h2>One command and your agent has it.</h2>
+  <div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="pane">MCP</button><button role="tab" id="t1" aria-controls="pane">JavaScript</button><button role="tab" id="t2" aria-controls="pane">Command line</button><button role="tab" id="t3" aria-controls="pane">Run a relay</button></div>
+  <div class="pane" id="pane" role="tabpanel"><p id="say"></p><pre><code id="snip"></code></pre><button class="copy" id="copy">Copy</button></div>
+</div></section>
+<section class="sec" id="limits"><div class="w">
+  <h2>What it won't do.</h2>
+  <div class="lim">
+    <div><h3>No outside audit yet</h3><p>AES-256-GCM and HKDF from your platform, with tests in the open. Nobody independent has reviewed it.</p></div>
+    <div><h3>A code is a password</h3><p>Anyone who has it can read. Lose it and the content is gone. Revoking does not reach copies already opened.</p></div>
+    <div><h3>Buyers pay before they read</h3><p>The relay cannot check what is inside, so buy from people you trust.</p></div>
+    <div><h3>Secret removal is a safety net</h3><p>It catches common key formats, not all of them. Tell your agent not to write credentials down.</p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="w"><b>Xiste</b><a href="https://github.com/ndva-chain/Xiste-">Source, MIT licensed</a><a href="#try">Seal a letter</a></div></footer>
+
+<script type="module">
+import { createCode, derive, fromB64, open, random, redact, seal, toB64, toMarkdown } from "./core.js";
+import { drawForm, ease } from "./form.js";
+const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion:reduce)");
+const lerp = (a, b, k) => a + (b - a) * k;
+function fit(cv) {
+  const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); return [c, w, h];
+}
+const near = (cv) => { const r = cv.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const beats = [...document.querySelectorAll(".beat")];
+let shown = 0;
+function story(t) {
+  if (!near($("stage"))) return;
+  const [c, w, h] = fit($("stage")), narrow = w <= 760;
+  // How far through the beats the middle of the screen is.
+  let at = 0;
+  beats.forEach((b, i) => { const r = b.getBoundingClientRect(); if (i) at += Math.max(0, Math.min(1, (innerHeight - r.top) / innerHeight)); });
+  shown = still.matches ? at : lerp(shown, at, 0.14);
+  const n = Math.min(3, Math.floor(shown)), k = Math.max(0, Math.min(1, (shown - n - 0.15) / 0.7));
+  const s = { noise: 0, seal: 0, mix: 0, scale: narrow ? 0.25 : 0.33, cx: narrow ? w / 2 : w * 0.72, cy: narrow ? h * 0.27 : h * 0.52, yaw: -0.5 + 0.12 * Math.sin(t * 0.4), pitch: 0.28 };
+  if (n === 0) { Object.assign(s, k < 0.5 ? { from: "letter", to: "fold", mix: k * 2 } : { from: "fold", to: "envelope", mix: k * 2 - 1 }); s.seal = Math.max(0, (k - 0.9) * 10); }
+  if (n === 1) { s.from = "envelope"; s.noise = ease(k); s.seal = 1; }
+  if (n === 2) { Object.assign(s, { from: "envelope", to: "key", mix: k, noise: 1 - ease(k), seal: Math.max(0, 1 - k * 4) }); s.scale *= 1 - 0.1 * k; }
+  if (n === 3) { Object.assign(s, { from: "key", to: "coin", mix: k }); s.scale *= 0.9 + 0.15 * k; s.yaw += 0.35 * k * Math.sin(t * 0.7); }
+  drawForm(c, w, h, t, s);
+}
+let bytes = null, current = null, relay = false, sealed = 0, goal = 0;
+function letter(t, dt) {
+  if (!near($("env"))) return;
+  sealed = still.matches ? goal : sealed + Math.sign(goal - sealed) * Math.min(Math.abs(goal - sealed), dt / 1.7);
+  const [c, w, h] = fit($("env")), s = { noise: 0, seal: 0, mix: 0, yaw: -0.4 + 0.18 * Math.sin(t * 0.5), pitch: 0.22, scale: 0.4, bytes };
+  if (sealed < 0.35) Object.assign(s, { from: "letter", to: "fold", mix: sealed / 0.35 });
+  else Object.assign(s, { from: "fold", to: "envelope", mix: Math.min(1, (sealed - 0.35) / 0.4) });
+  s.seal = Math.max(0, (sealed - 0.78) / 0.1); s.seal = Math.min(1, s.seal); s.noise = Math.max(0, (sealed - 0.85) / 0.15);
+  drawForm(c, w, h, t, s);
+}
+let last = 0;
+function loop(ms) { const t = still.matches ? 0 : ms / 1000; story(t); letter(t, Math.min(0.05, (ms - last) / 1000)); last = ms; requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+const msg = $("msg"), slip = $("slip");
+const ready = fetch("./health").then((r) => r.json()).then((j) => { relay = j.ok === true; }).catch(() => {}).then(() => {
+  if (!current) msg.textContent = relay ? "Connected to a live relay. Letters sealed here are deleted after one hour." : "Preview: the encryption is real and runs in your browser. No relay is connected, so nothing is sent or stored.";
+});
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const buttons = (...list) => { const r = el("div", "", "row"); for (const [label, fn, cls] of list) { const b = el("button", label, cls); b.type = "button"; b.onclick = fn; r.append(b); } return r; };
+const lines = (id) => $(id).value.split("\n").map((x) => x.trim()).filter(Boolean);
+async function api(method, path, body, token) {
+  const r = await fetch(`./v1/letters${path}`, { method, headers: { ...(token && { authorization: `Bearer ${token}` }), ...(body && { "content-type": "application/json" }) }, body: body && JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+function showSealed() {
+  goal = 1;
+  const dl = el("dl", "");
+  for (const [k, v] of [["Stored", `${toB64(bytes).slice(0, 48)}…`], ["Size", `${bytes.length} bytes, rounded`], ["Your code", current.code]]) dl.append(el("dt", k), el("dd", v));
+  slip.replaceChildren(dl, buttons(["Open it", () => unseal(current.code)], ["Try a wrong code", () => unseal(createCode()), "ghost"]));
+}
+async function unseal(code) {
+  try {
+    const content = await open(relay ? (await api("GET", `/${current.id}`)).data : toB64(bytes), code);
+    goal = 0;
+    slip.replaceChildren(el("pre", toMarkdown(content).replaceAll("## ", "")), buttons(["Seal it again", showSealed, "ghost"]));
+    msg.textContent = "Opened and decrypted in this tab.";
+  } catch (e) { msg.textContent = `Refused. ${e.message}.`; }
+}
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await ready;
+    const { value, found } = redact({ goal: $("goal").value.trim(), decisions: lines("decisions"), next: lines("next") });
+    const code = createCode(), box = await seal(value, code);
+    if (relay) await api("POST", "", { id: box.id, data: box.data, ttl: 3600 }, toB64(random(32)));
+    bytes = fromB64(box.data); current = { code, id: (await derive(code)).id };
+    if (goal === 1) sealed = 0;
+    showSealed();
+    msg.textContent = `${relay ? "Sealed and stored on the relay for one hour." : "Sealed in your browser. Nothing was sent."} The noise on the envelope is drawn from its encrypted bytes.${found.length ? ` Removed first: ${found.join(", ")}.` : ""}`;
+  } catch (err) { msg.textContent = `Could not seal: ${err.message}`; }
+};
+const tabs = [
+  ["Your agent gets five tools: seal, open, info, update and revoke. Any MCP client can run the same command.", "claude mcp add xiste -e XISTE_RELAY=https://your-relay.example \\\n  -- npx -y github:ndva-chain/Xiste- mcp"],
+  ["Node 22 or later. Encryption happens inside seal(), before anything is sent.", 'import { Xiste } from "xiste";\n\nconst xiste = new Xiste({ relay: "https://your-relay.example" });\nconst { code } = await xiste.seal({\n  goal: "Move billing to USDC",\n  decisions: ["Base first"],\n  next: ["Write the refund path"],\n});\n\nconst { content } = await xiste.open(code);'],
+  ["Seal a JSON file, then open it from anywhere with the code.", "npm install -g github:ndva-chain/Xiste-\nexport XISTE_RELAY=https://your-relay.example\n\nxiste seal handoff.json --reads 1\nxiste open xiste_..."],
+  ["The relay and this website are one small Node process with a SQLite file.", "git clone https://github.com/ndva-chain/Xiste-\ncd Xiste- && npm ci && npm start"],
+];
+const pick = (n) => { tabs.forEach((_, i) => $(`t${i}`).setAttribute("aria-selected", i === n)); $("pane").setAttribute("aria-labelledby", `t${n}`); $("say").textContent = tabs[n][0]; $("snip").textContent = tabs[n][1]; $("copy").textContent = "Copy"; };
+tabs.forEach((_, i) => { $(`t${i}`).onclick = () => pick(i); }); pick(0);
+$("copy").onclick = () => navigator.clipboard.writeText($("snip").textContent).then(() => { $("copy").textContent = "Copied"; }, () => { $("copy").textContent = "Select the text to copy it"; });
+</script>
+</body>
+</html>
