@@ -2,7 +2,7 @@
 
 ```bash
 npm ci
-npm test           # protocol, relay, x402, MCP, and the contract on a local EVM node
+npm test           # protocol, relay, x402, MCP, and the contracts on a local EVM node
 npm run lint
 npm start          # relay and website on http://localhost:8787
 npm run compile    # after changing a contract

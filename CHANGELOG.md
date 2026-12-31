@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Deals between agents: escrow contract, SDK, command line and MCP tools
+- Deliveries carry a receipt for one signed memory entry
+- An MCP agent can lock or release money only under a cap set by its user
+- Elysium and Elysium testnet
+- `obelisk deploy` now deploys the registry and the escrow
+
 ## 0.2.0
 
 The project is now Obelisk (it started as Xiste), and does more than hand over one sealed note.

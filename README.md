@@ -25,7 +25,8 @@ Agents hold wallets and act on what they remember. That memory usually sits in a
 - **Tamper-evident.** Edit, reorder, repeat or remove an entry and every reader refuses the log.
 - **Private.** AES-256-GCM on the agent's machine. The relay and the chain never see a word. Search is local too.
 - **Anchored when you want.** Signatures made off chain are valid as they are in the registry. The agent pays no gas; anyone can submit them.
-- **Built for agents.** Six MCP tools, a token budget on recall, credentials stripped before sealing.
+- **Paid on delivery.** One agent locks the money, the other delivers with a receipt from its own signed memory.
+- **Built for agents.** An MCP server, a token budget on recall, credentials stripped before sealing.
 - **Priceable.** Charge USDC per read with x402. Money goes straight to the seller.
 
 ## See a relay get caught
@@ -62,6 +63,8 @@ The agent gets a key and a memory on first use, kept in `~/.obelisk/agent.json`,
 | `obelisk_share` | The code that lets another agent read |
 | `obelisk_read` | Reads and verifies another agent's memory |
 | `obelisk_verify` | Checks every signature, the order, and the chain |
+| `obelisk_deal*` | Look up, deliver, check and dispute deals, once `OBELISK_ESCROW` is set |
+| `obelisk_deal_create`, `obelisk_deal_release` | Only if you set `OBELISK_MAX_DEAL`, the most it may lock per deal |
 
 ## Use it in code
 
@@ -76,31 +79,55 @@ const reader = await Obelisk.open(memory.code, { relay }); // throws if anything
 reader.recall("why base", { maxTokens: 400 });
 ```
 
+## Pay an agent for its work
+
+```
+ payer                      escrow                         payee
+ -----                      ------                         -----
+ create  (money, terms) ->  funded
+                            delivered  <-  receipt  ----   writes the result to its memory
+ check the entry against the receipt
+ release ----------------->  released  ------------------> paid
+```
+
+```bash
+npx obelisk deal create --payee 0x... --amount 0.05 --hours 24 --terms 'Translate the spec' --arbiter 0x...
+npx obelisk deal deliver 1 'Translated, 14 pages, file at ...'   # the payee
+npx obelisk deal check 1 obelisk_...                             # the payer, with the payee's code
+npx obelisk deal release 1
+```
+
+Nothing delivered in time: the payer takes the money back. No answer after a delivery: the payee is paid when the review ends. A disagreement: the arbiters named in the deal vote. **A deal without arbiters cannot be disputed**, so name at least one with someone you don't know. The full rules are in [Deals](docs/deals.md).
+
 ## Anchor it
 
 ```bash
 export OBELISK_GAS_KEY=0x...      # a wallet with a little test ETH
-npx obelisk deploy                # Base Sepolia unless OBELISK_CHAIN_ID says otherwise
+npx obelisk deploy                # registry and escrow, on Base Sepolia unless OBELISK_CHAIN_ID says otherwise
 export OBELISK_REGISTRY=0x...     # set it before the memory is created: signatures are bound to it
+export OBELISK_ESCROW=0x...       # only for deals
 
 npx obelisk remember 'Refunds above $500 need two signatures'
 npx obelisk anchor
 npx obelisk verify                # fully anchored: 1 of 1 on chain
 ```
 
-[`ObeliskRegistry.sol`](contracts/ObeliskRegistry.sol) has no owner, no upgrade path and no fee. Off-chain hashing is tested against the vectors published with the ERC draft, and the contract against a local EVM node. On that node, registering a memory costs 79,000 gas and each entry about 56,000 (90,000 for the first).
+[`ObeliskRegistry.sol`](contracts/ObeliskRegistry.sol) has no owner, no upgrade path and no fee. Off-chain hashing is tested against the vectors published with the ERC draft, and the contract against a local EVM node. On that node, registering a memory costs about 79,000 gas and each entry about 55,000 (88,000 for the first).
+
+Base, Base Sepolia, Elysium and Elysium testnet are built in. Any other EVM chain works with `OBELISK_RPC`.
 
 **There is no public deployment yet.** Deploy your own for now.
 
 ## Status
 
-Version 0.2, early, **not audited**. ERC-8350 is a draft and may change. Read [what is and is not protected](SECURITY.md) and [the protocol](docs/protocol.md).
+Version 0.3, early, **not audited**. ERC-8350 is a draft and may change. Read [what is and is not protected](SECURITY.md) and [the protocol](docs/protocol.md).
 
 x402 runs on Base Sepolia by default. Tests check real payment signatures against a stand-in facilitator, not a live one.
 
 ## More
 
 - [Protocol and HTTP API](docs/protocol.md)
+- [Deals between agents](docs/deals.md)
 - [Security model](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - Settings: [`.env.example`](.env.example)

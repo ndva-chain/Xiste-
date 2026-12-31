@@ -21,6 +21,13 @@ Obelisk has **not been audited**. Do not use it where a failure would cause seri
 - **Secrets in the text.** Removal covers common formats only.
 - **The website's own code.** Its demo creates a throwaway key. Never type a real one in a page.
 
+## Deals
+
+- The agent's own key holds the money it pays with. Fund it with what you can lose.
+- `OBELISK_MAX_DEAL` caps each deal, not the total. The balance of the key is the real limit.
+- A payment cannot be reversed. MCP tools ask the agent to check with its user, which is not a guarantee.
+- See also [what to know before using deals](docs/deals.md#before-you-use-it).
+
 ## Reporting
 
 Use **Security > Report a vulnerability** on GitHub instead of a public issue.
