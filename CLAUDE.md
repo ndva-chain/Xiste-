@@ -10,6 +10,7 @@ npm test            # starts its own local EVM node, no key or network needed
 npm run lint
 npm start           # relay and website, http://localhost:8787
 npm run demo
+npm run check:site  # plays the website demo in Chromium, desktop and mobile
 npm run compile     # after touching contracts/*.sol, then commit the JSON
 ```
 
