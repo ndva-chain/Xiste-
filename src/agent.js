@@ -26,3 +26,8 @@ export async function loadAgent({ dir = home(), relay, fetch, chainId, registry 
   await rename(`${file}.tmp`, file);
   return memory;
 }
+
+/** The key that signs this agent's memory and its deals. */
+export async function agentKey(dir = home()) {
+  return JSON.parse(await readFile(join(dir, "agent.json"), "utf8")).key;
+}

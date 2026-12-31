@@ -12,36 +12,46 @@ const HELP = `Obelisk: memory AI agents can prove
   obelisk anchor                      put the history on chain
   obelisk forget                      delete the content from the relay
 
+  obelisk deal create --payee <0x...> --amount <n> --hours <n> --terms <text>
+                      [--review <hours>] [--token <0x...>] [--arbiter <0x...>]
+  obelisk deal show|release|claim|cancel|reclaim|dispute|expire <id>
+  obelisk deal deliver <id> <result>  write the result to memory, hand over its receipt
+  obelisk deal check <id> <code>      read what was delivered, and check the receipt
+  obelisk deal vote <id> pay|refund   for arbiters
+
   obelisk mcp                         MCP server (stdio)
   obelisk serve                       run a relay and the website
-  obelisk deploy                      deploy the ERC-8350 registry
+  obelisk deploy                      deploy the registry and the escrow
 
 Settings are environment variables, listed in .env.example.`;
 
 const env = process.env;
-const CHAINS = { 84532: "https://sepolia.base.org", 8453: "https://mainnet.base.org" };
+const chainId = () => Number(env.OBELISK_CHAIN_ID ?? 84532);
 
-async function chain({ wallet = false } = {}) {
-  const [{ createPublicClient, createWalletClient, defineChain, http }, { privateKeyToAccount }] = await Promise.all([
+async function clients(key) {
+  const [{ createPublicClient, createWalletClient, http }, { privateKeyToAccount }, { chainFor }] = await Promise.all([
     import("viem"),
     import("viem/accounts"),
+    import("../src/chains.js"),
   ]);
-  const id = Number(env.OBELISK_CHAIN_ID ?? 84532);
-  const url = env.OBELISK_RPC ?? CHAINS[id];
-  if (!url) throw new Error("Set OBELISK_RPC for this chain");
-  const c = defineChain({
-    id,
-    name: `Chain ${id}`,
-    nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-    rpcUrls: { default: { http: [url] } },
-  });
-  const out = { publicClient: createPublicClient({ chain: c, transport: http() }) };
-  if (wallet) {
-    if (!env.OBELISK_GAS_KEY)
-      throw new Error("Set OBELISK_GAS_KEY: the key that pays for gas. Use a wallet that holds only that.");
-    out.walletClient = createWalletClient({ chain: c, transport: http(), account: privateKeyToAccount(env.OBELISK_GAS_KEY) });
-  }
-  return out;
+  const chain = chainFor(chainId(), env.OBELISK_RPC);
+  const publicClient = createPublicClient({ chain, transport: http() });
+  return {
+    publicClient,
+    walletClient: key && createWalletClient({ chain, transport: http(), account: privateKeyToAccount(key) }),
+  };
+}
+async function chain({ wallet = false } = {}) {
+  if (wallet && !env.OBELISK_GAS_KEY)
+    throw new Error("Set OBELISK_GAS_KEY: the key that pays for gas. Use a wallet that holds only that.");
+  return clients(wallet && env.OBELISK_GAS_KEY);
+}
+/** Deals are made by the agent itself, with the same key that signs its memory. */
+async function myDeals() {
+  if (!env.OBELISK_ESCROW) throw new Error("Set OBELISK_ESCROW: the address of the escrow contract");
+  const [{ Deals }, { agentKey }] = await Promise.all([import("../src/deals.js"), import("../src/agent.js")]);
+  await mine();
+  return new Deals({ escrow: env.OBELISK_ESCROW, ...(await clients(await agentKey())) });
 }
 
 async function buyer() {
@@ -53,7 +63,7 @@ async function buyer() {
 
 const settings = () => ({
   relay: env.OBELISK_RELAY,
-  chainId: Number(env.OBELISK_CHAIN_ID ?? 84532),
+  chainId: chainId(),
   registry: env.OBELISK_REGISTRY || undefined,
 });
 const mine = async () => (await import("../src/agent.js")).loadAgent(settings());
@@ -97,28 +107,97 @@ async function mcp() {
     import("../src/anchor.js"),
   ]);
   const verify = env.OBELISK_REGISTRY && (async (m) => verifyOnChain(m, (await chain()).publicClient));
-  await createMcp({ load: mine, relay: env.OBELISK_RELAY ?? "http://localhost:8787", ...(await buyer()), verify }).connect(
-    new StdioServerTransport(),
-  );
+  await createMcp({
+    load: mine,
+    relay: env.OBELISK_RELAY ?? "http://localhost:8787",
+    ...(await buyer()),
+    verify,
+    deals: env.OBELISK_ESCROW && myDeals,
+    maxDeal: env.OBELISK_MAX_DEAL,
+  }).connect(new StdioServerTransport());
 }
+
+async function deal([action, id, ...rest], o) {
+  const { formatUnits, parseEther, parseUnits, erc20Abi, zeroAddress } = await import("viem");
+  const deals = await myDeals();
+  const decimals = (token) =>
+    token === zeroAddress ? 18 : deals.publicClient.readContract({ address: token, abi: erc20Abi, functionName: "decimals" });
+  const number = (v, name) => (Number(v) > 0 ? Number(v) : usage(`--${name} must be a number above zero`));
+  if (action === "create") {
+    if (!o.payee || !o.amount || !o.terms) usage("--payee, --amount and --terms are required");
+    const r = await deals.create({
+      payee: o.payee,
+      token: o.token,
+      amount: o.token ? parseUnits(o.amount, await decimals(o.token)) : parseEther(o.amount),
+      terms: o.terms,
+      deliverBy: Math.floor(Date.now() / 1000 + number(o.hours, "hours") * 3600),
+      reviewPeriod: Math.round(number(o.review ?? 24, "review") * 3600),
+      arbiters: o.arbiter,
+    });
+    if (!o.arbiter)
+      console.error("No arbiter: this deal cannot be disputed. Once something is delivered, the money goes to the payee.");
+    return console.log(`Deal ${r.id} is funded\n${r.hash}`);
+  }
+  if (!/^\d+$/.test(id ?? "")) usage("a deal number is required");
+  if (action === "show") {
+    const d = await deals.get(id);
+    return console.log(
+      `Deal ${id}: ${d.status}\nPayer   ${d.payer}\nPayee   ${d.payee}\nAmount  ${formatUnits(d.amount, await decimals(d.token))}\nDeliver by ${new Date(Number(d.deliverBy) * 1000).toISOString()}`,
+    );
+  }
+  if (action === "deliver" && rest.length) {
+    const r = await deals.deliver(id, await mine(), rest.join(" "));
+    return console.log(`Delivered as memory entry #${r.sequence}\n${r.hash}`);
+  }
+  if (action === "check" && rest[0]) {
+    const { Obelisk } = await import("../src/memory.js");
+    const { entry } = await deals.inspect(
+      id,
+      await Obelisk.open(rest[0], { relay: env.OBELISK_RELAY ?? "http://localhost:8787", ...(await buyer()) }),
+    );
+    console.log("The receipt on chain matches this entry:\n");
+    return show([entry]);
+  }
+  if (action === "vote" && ["pay", "refund"].includes(rest[0])) await deals.vote(id, rest[0] === "pay");
+  else if (["release", "claim", "cancel", "reclaim", "dispute", "expire"].includes(action)) await deals[action](id);
+  else usage("unknown deal command");
+  console.log(`Deal ${id}: ${(await deals.get(id)).status}`);
+}
+
+const usage = (problem) => {
+  throw new Error(`${problem}\n\n${HELP}`);
+};
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { type: { type: "string" }, tag: { type: "string", multiple: true }, help: { type: "boolean", short: "h" } },
+    options: {
+      type: { type: "string" },
+      tag: { type: "string", multiple: true },
+      arbiter: { type: "string", multiple: true },
+      ...Object.fromEntries(["payee", "amount", "token", "hours", "review", "terms"].map((n) => [n, { type: "string" }])),
+      help: { type: "boolean", short: "h" },
+    },
   });
   const [cmd, ...rest] = positionals;
   const text = rest.join(" ");
   if (!cmd || values.help) return console.log(HELP);
   if (cmd === "serve") return serve();
   if (cmd === "mcp") return mcp();
+  if (cmd === "deal") return deal(rest, values);
   if (cmd === "deploy") {
-    const { artifact } = await import("../src/anchor.js");
+    const [{ artifact }, { escrowArtifact }] = await Promise.all([import("../src/anchor.js"), import("../src/deals.js")]);
     const { publicClient, walletClient } = await chain({ wallet: true });
-    const hash = await walletClient.deployContract(artifact);
-    const { contractAddress, gasUsed } = await publicClient.waitForTransactionReceipt({ hash });
+    const put = async (contract) => {
+      const hash = await walletClient.deployContract(contract);
+      return (await publicClient.waitForTransactionReceipt({ hash })).contractAddress;
+    };
+    const owner = walletClient.account.address;
+    const registry = await put(artifact);
+    // No fee to start with: the owner can set one later, 2% at most, for new deals only.
+    const escrow = await put({ ...escrowArtifact, args: [owner, owner, 0n] });
     return console.log(
-      `Registry deployed at ${contractAddress} (${gasUsed} gas)\nSet OBELISK_REGISTRY=${contractAddress} before creating a memory.`,
+      `# ${walletClient.chain.name}. Add to .env, before creating a memory:\nOBELISK_CHAIN_ID=${chainId()}\nOBELISK_REGISTRY=${registry}\nOBELISK_ESCROW=${escrow}`,
     );
   }
   if (cmd === "read" && rest[0]) {
@@ -158,7 +237,7 @@ async function main() {
     });
     return console.log(`${r.status}: ${r.anchored} of ${r.total} on chain`);
   }
-  throw new Error(`Unknown or incomplete command\n\n${HELP}`);
+  usage("Unknown or incomplete command");
 }
 
 main().catch((e) => {
