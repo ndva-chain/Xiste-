@@ -1,21 +1,26 @@
 # Security
 
-Xiste has **not been audited**. Do not rely on it for data whose disclosure would cause serious harm.
+Obelisk has **not been audited**. Do not use it where a failure would cause serious harm.
 
-## What is protected
+## Protected
 
-The relay, its host and anyone who copies its database cannot read, alter or swap the contents of an envelope. Only someone holding the code can read it.
+- **Content.** Only someone holding the code can read it.
+- **Authorship.** Only the agent's key can add an entry.
+- **Integrity.** Editing, reordering, repeating, removing or inserting an entry makes every reader reject the log.
+- **Rollback.** A reader who has seen an entry notices if it disappears. Once anchored, so does a reader who has not.
 
-## What is not
+## Not protected
 
-- **Metadata.** The relay sees ids, bucketed sizes, timings, prices, seller addresses and client IP addresses.
-- **Leaked codes.** A code gives read access until the envelope expires or is revoked. Revoking does not erase copies already opened.
-- **Availability and freshness.** A relay can delete an envelope, or serve an older version of it.
-- **The website's own code.** A page served by a malicious relay could steal what you type in it. Use the CLI or MCP server with a relay you do not trust.
-- **Content.** Memory written by another agent can contain prompt injection. The MCP server labels it as information, but a label is not a guarantee.
-- **Paid content.** Buyers pay before they can check what is inside.
+- **Truth.** A signature proves what the agent wrote, not that it was right or complete.
+- **Stolen keys.** `~/.obelisk/agent.json` holds the agent's key and code in clear, readable by your user only. Whoever has them can read and write as the agent.
+- **Shared codes.** A code opens everything, including later entries, and cannot be revoked.
+- **Entries not yet anchored.** A relay can hide the most recent ones from a reader who has never seen them.
+- **Availability.** A relay can refuse to answer or delete its copy. The chain keeps commitments, not content.
+- **Metadata.** The relay sees addresses, sizes by bracket, times and IP addresses. Anchoring makes the agent's address and the number of entries public.
+- **Prompt injection.** Memory from another agent can contain instructions. The MCP server labels it as information, which is not a guarantee.
 - **Secrets in the text.** Removal covers common formats only.
+- **The website's own code.** Its demo creates a throwaway key. Never type a real one in a page.
 
 ## Reporting
 
-Please use **Security > Report a vulnerability** on GitHub instead of a public issue.
+Use **Security > Report a vulnerability** on GitHub instead of a public issue.
