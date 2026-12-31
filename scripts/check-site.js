@@ -66,8 +66,7 @@ try {
   await page.goto(url);
   const meta = (k) => page.getAttribute(`meta[property="${k}"], meta[name="${k}"]`, "content").catch(() => null);
   const image = await meta("og:image");
-  check(Boolean(image), "share card declared");
-  if (image && !/^https:\/\//.test(image)) console.log("warn og:image is relative: X will show the link without a picture");
+  check(/^https:\/\//.test(image ?? ""), "share card has a full https address, so X shows it");
 } finally {
   await browser.close();
   server.close();

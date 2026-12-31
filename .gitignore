@@ -10,3 +10,4 @@ dist/
 __pycache__/
 /media/*.mp4
 IDEES.md
+.vercel
