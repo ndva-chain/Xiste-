@@ -34,7 +34,8 @@
     "start": "npm run build && node --disable-warning=ExperimentalWarning bin/obelisk.js serve",
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=2 test/*.test.js",
     "lint": "biome check src bin test scripts examples web/demo.js web/glyphs.js",
-    "demo": "node --disable-warning=ExperimentalWarning examples/two-agents.js"
+    "demo": "node --disable-warning=ExperimentalWarning examples/two-agents.js",
+    "check:site": "npm run build && node --disable-warning=ExperimentalWarning scripts/check-site.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -52,6 +53,7 @@
     "@foundry-rs/anvil": "^1.7.1",
     "@openzeppelin/contracts": "^5.6.1",
     "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
     "solc": "^0.8.30"
   }
 }
