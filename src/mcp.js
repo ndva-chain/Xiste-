@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { formatEther, parseEther } from "viem";
 import { z } from "zod";
 import { Obelisk, TYPES } from "./memory.js";
 
@@ -13,7 +14,7 @@ const reply = async (fn) => {
 };
 
 /** `load` returns this agent's own memory; it runs once, on first use. */
-export function createMcp({ load, relay, fetch, verify }) {
+export function createMcp({ load, relay, fetch, verify, deals, maxDeal }) {
   let own;
   const mine = async () => {
     own ??= load().catch((e) => {
@@ -22,7 +23,7 @@ export function createMcp({ load, relay, fetch, verify }) {
     });
     return (await own).sync();
   };
-  const server = new McpServer({ name: "obelisk", version: "0.2.0" });
+  const server = new McpServer({ name: "obelisk", version: "0.3.0" });
 
   server.registerTool(
     "obelisk_remember",
@@ -110,5 +111,93 @@ export function createMcp({ load, relay, fetch, verify }) {
         return `${memory.head.sequence} entries, all signed by ${memory.space.controller} and in order.\nState root ${memory.head.stateRoot}\n${chain.status}`;
       }),
   );
+  if (deals) addDealTools({ server, mine, relay, fetch, deals, maxDeal });
   return server;
+}
+
+/** Deals move money, so the tools that lock or release it exist only when the user has set a cap. */
+function addDealTools({ server, mine, relay, fetch, deals, maxDeal }) {
+  const id = z.number().int().min(1).describe("Deal number");
+  const show = (d) =>
+    [
+      `Deal ${d.id}: ${d.status}`,
+      `Payer ${d.payer}, payee ${d.payee}`,
+      `Amount ${formatEther(d.amount)} (18 decimals, token ${d.token})`,
+      `Deliver by ${new Date(Number(d.deliverBy) * 1000).toISOString()}`,
+      d.reviewEnds ? `Review ends ${new Date(Number(d.reviewEnds) * 1000).toISOString()}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  const tool = (name, description, inputSchema, fn) =>
+    server.registerTool(name, { description, inputSchema }, (args) => reply(async () => fn(await deals(), args)));
+
+  tool("obelisk_deal", "Look up a deal: status, parties, amount and deadlines.", { id }, async (d, a) => show(await d.get(a.id)));
+  tool(
+    "obelisk_deal_deliver",
+    "Deliver the work of a deal where you are the payee. The result is written to your memory, and its receipt goes on chain.",
+    { id, result: z.string().describe("What was done, and where to find it") },
+    async (d, a) => {
+      const r = await d.deliver(a.id, await mine(), a.result);
+      return `Delivered as memory entry #${r.sequence}, transaction ${r.hash}. Give the payer your code so it can check the entry.`;
+    },
+  );
+  tool(
+    "obelisk_deal_check",
+    "Read what the payee delivered, from its memory, and confirm it is the entry named on chain. Do this before releasing money.",
+    { id, code: z.string().describe("The payee's obelisk_... code") },
+    async (d, a) => {
+      const { entry } = await d.inspect(a.id, await Obelisk.open(a.code, { relay, fetch }));
+      return `The receipt matches entry #${entry.sequence}. ${NOTICE}\n\n${line(entry)}`;
+    },
+  );
+  tool("obelisk_deal_dispute", "Freeze a deal and hand it to its arbiters. Ask the user first.", { id }, async (d, a) => {
+    await d.dispute(a.id);
+    return `Deal ${a.id} is in dispute.`;
+  });
+  if (!maxDeal) return;
+  const cap = parseEther(maxDeal);
+  tool(
+    "obelisk_deal_create",
+    `Lock money for another agent's work, in the chain's own coin. At most ${maxDeal} per deal. Confirm payee, amount and terms with the user first.`,
+    {
+      payee: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
+      amount: z
+        .string()
+        .regex(/^\d+(\.\d+)?$/)
+        .describe('Such as "0.05"'),
+      terms: z.string().describe("Exactly what must be delivered"),
+      hours: z.number().min(0.1).max(8760).describe("Time to deliver"),
+      reviewHours: z.number().min(0).max(720).optional().describe("Time to object after delivery, 24 by default"),
+      arbiters: z
+        .array(z.string().regex(/^0x[0-9a-fA-F]{40}$/))
+        .max(15)
+        .optional(),
+    },
+    async (d, a) => {
+      const amount = parseEther(a.amount);
+      if (amount > cap) throw new Error(`${a.amount} is above the ${maxDeal} cap`);
+      const r = await d.create({
+        payee: a.payee,
+        amount,
+        terms: a.terms,
+        deliverBy: Math.floor(Date.now() / 1000 + a.hours * 3600),
+        reviewPeriod: Math.round((a.reviewHours ?? 24) * 3600),
+        arbiters: a.arbiters,
+      });
+      await (await mine()).remember(`Opened deal ${r.id} with ${a.payee} for ${a.amount}. Terms: ${a.terms}`, {
+        type: "decision",
+        tags: [`deal-${r.id}`],
+      });
+      return `Deal ${r.id} is funded, transaction ${r.hash}.${a.arbiters?.length ? "" : " It has no arbiter, so it cannot be disputed: once something is delivered, the money goes to the payee."}`;
+    },
+  );
+  tool(
+    "obelisk_deal_release",
+    "Pay the payee of a deal you funded. This cannot be undone: check the delivery, then ask the user.",
+    { id },
+    async (d, a) => {
+      await d.release(a.id);
+      return `Deal ${a.id} is paid.`;
+    },
+  );
 }
