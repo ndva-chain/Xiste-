@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compile } from "../scripts/compile.js";
 import { anchor, artifact, verifyOnChain } from "../src/anchor.js";
+import { escrowArtifact } from "../src/deals.js";
 import { EMPTY_HEAD, typedData } from "../src/protocol.js";
 import { agent, startChain, startRelay } from "./helpers.js";
 
@@ -17,7 +18,9 @@ const reverts = (p, name) =>
   assert.rejects(p, (e) => e.message.includes(name) || assert.fail(`expected ${name}, got ${e.shortMessage}`));
 
 test("the committed bytecode comes from the committed source", () => {
-  assert.deepEqual(compile(), artifact);
+  const fresh = compile();
+  assert.deepEqual(fresh.ObeliskRegistry, artifact);
+  assert.deepEqual(fresh.ObeliskEscrow, escrowArtifact);
 });
 
 test("a memory is anchored by someone else, bit for bit", async () => {

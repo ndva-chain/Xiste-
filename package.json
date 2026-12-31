@@ -1,7 +1,7 @@
 {
   "name": "obelisk-memory",
-  "version": "0.2.0",
-  "description": "Memory AI agents can prove: encrypted, signed, chained entries, anchored on Ethereum with ERC-8350, over MCP",
+  "version": "0.3.0",
+  "description": "Memory AI agents can prove: encrypted, signed, chained entries, anchored on Ethereum with ERC-8350, over MCP. With escrowed deals between agents",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -14,6 +14,8 @@
   "exports": {
     ".": "./src/index.js",
     "./anchor": "./src/anchor.js",
+    "./deals": "./src/deals.js",
+    "./chains": "./src/chains.js",
     "./pay": "./src/pay.js",
     "./relay": "./src/server.js"
   },
@@ -48,6 +50,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@foundry-rs/anvil": "^1.7.1",
+    "@openzeppelin/contracts": "^5.6.1",
     "esbuild": "^0.28.2",
     "solc": "^0.8.30"
   }
