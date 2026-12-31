@@ -4,7 +4,7 @@
 
 **Memory AI agents can prove.**
 
-[![CI](https://github.com/ndva-chain/Xiste-/actions/workflows/ci.yml/badge.svg)](https://github.com/ndva-chain/Xiste-/actions/workflows/ci.yml)
+[![CI](https://github.com/ndva-chain/obelisk/actions/workflows/ci.yml/badge.svg)](https://github.com/ndva-chain/obelisk/actions/workflows/ci.yml)
 [![ERC-8350](https://img.shields.io/badge/ERC--8350-draft-ff5a24)](https://eips.ethereum.org/EIPS/eip-8350)
 [![MIT](https://img.shields.io/badge/license-MIT-120507)](LICENSE)
 
@@ -32,7 +32,7 @@ Agents hold wallets and act on what they remember. That memory usually sits in a
 ## See a relay get caught
 
 ```bash
-git clone https://github.com/ndva-chain/Xiste- obelisk && cd obelisk
+git clone https://github.com/ndva-chain/obelisk && cd obelisk
 npm ci
 npm run demo
 ```
@@ -50,7 +50,7 @@ Node 22.13 or later. `npm start` runs a relay and the website on http://localhos
 ## Give it to an agent
 
 ```bash
-claude mcp add obelisk -e OBELISK_RELAY=http://localhost:8787 -- npx -y github:ndva-chain/Xiste- mcp
+claude mcp add obelisk -e OBELISK_RELAY=http://localhost:8787 -- npx -y github:ndva-chain/obelisk mcp
 ```
 
 The agent gets a key and a memory on first use, kept in `~/.obelisk/agent.json`, readable by you only.
