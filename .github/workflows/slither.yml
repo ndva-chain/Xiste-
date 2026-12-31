@@ -1,0 +1,27 @@
+name: Slither
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/**"]
+  pull_request:
+    paths: ["contracts/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: crytic/slither-action@v0.4.1
+        with:
+          target: contracts/
+          ignore-compile: false
+          slither-args: --solc-remaps "@openzeppelin/=node_modules/@openzeppelin/" --filter-paths node_modules
+          solc-version: 0.8.30
+          fail-on: high
