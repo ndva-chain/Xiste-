@@ -37,7 +37,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:non
 @media(max-width:760px){.hero::after{height:72%;background:linear-gradient(transparent,#120507d9 48%,var(--night))}.top{grid-template-columns:minmax(0,1fr)}.top p{font-size:18px}nav{gap:0 18px;font-size:16px}}
 </style>
 <header class="hero"><video id="film" muted loop playsinline autoplay preload="auto" poster="media/hero.jpg"><source src="media/loop.mp4" type="video/mp4"></video>
-  <nav class="in"><a href="#top">Obelisk</a><a href="#stone">Try it</a><a href="#use">Install</a><a href="https://github.com/ndva-chain/Xiste-">GitHub</a></nav>
+  <nav class="in"><a href="#top">Obelisk</a><a href="#stone">Try it</a><a href="#use">Install</a><a href="https://github.com/ndva-chain/obelisk">GitHub</a></nav>
   <div class="top in" id="top"><h1>Memory agents can&nbsp;prove</h1><div><p>Your agent signs what it learns, one entry at a time. Nobody can read it without the code. Nobody can change it without being caught.</p><a class="btn" href="#stone">Try to cheat it</a></div></div>
 </header>
 <main>
@@ -98,13 +98,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:20p
   <div><dt><h3>Take a code back</h3></dt><dd>Anyone with the code reads everything, now and later. Share it on purpose.</dd></div>
   <div><dt><h3>Replace an audit</h3></dt><dd>The contract and the encryption are tested in the open, but nobody independent has reviewed them. ERC-8350 is still a draft.</dd></div></dl></div></section>
 </main>
-<footer class="end"><div class="in"><h2>Obelisk</h2><a href="https://github.com/ndva-chain/Xiste-">Source, MIT licensed</a><a href="https://eips.ethereum.org/EIPS/eip-8350">ERC-8350</a></div></footer>
+<footer class="end"><div class="in"><h2>Obelisk</h2><a href="https://github.com/ndva-chain/obelisk">Source, MIT licensed</a><a href="https://eips.ethereum.org/EIPS/eip-8350">ERC-8350</a></div></footer>
 <script>
 {
-const $ = (id) => document.getElementById(id), run = "npx -y github:ndva-chain/Xiste-";
+const $ = (id) => document.getElementById(id), run = "npx -y github:ndva-chain/obelisk";
 const tabs = [
   ["One line in Claude Code, or the same command in any MCP client. Your agent gets six tools: remember, recall, recent, share, read and verify. Tools for deals appear once an escrow is set.", `claude mcp add obelisk -e OBELISK_RELAY=http://localhost:8787 \\\n  -- ${run} mcp`],
-  ["The command line uses the same memory as the MCP server.", `git clone https://github.com/ndva-chain/Xiste- obelisk\ncd obelisk && npm ci && npm start     # relay on :8787\n\nnpx obelisk remember 'Refunds above $500 need two signatures'\nnpx obelisk recall refunds\nnpx obelisk verify`],
+  ["The command line uses the same memory as the MCP server.", `git clone https://github.com/ndva-chain/obelisk\ncd obelisk && npm ci && npm start     # relay on :8787\n\nnpx obelisk remember 'Refunds above $500 need two signatures'\nnpx obelisk recall refunds\nnpx obelisk verify`],
   ["Open a memory from its code and it is verified before you get a single entry.", `import { Obelisk } from "obelisk-memory";\n\nconst memory = await Obelisk.create({ relay, account });\nawait memory.remember("Chose Base: customers hold funds there", { type: "decision" });\n\nconst reader = await Obelisk.open(memory.code, { relay });\nreader.recall("why base", { maxTokens: 400 });`],
   ["Deploy the registry once, then anchor whenever you like. The agent pays no gas: any wallet can submit its signatures.", `export OBELISK_GAS_KEY=0x...            # a wallet with a little test ETH\nnpx obelisk deploy                      # Base Sepolia by default\nexport OBELISK_REGISTRY=0x...           # set before creating a memory\n\nnpx obelisk anchor\nnpx obelisk verify`],
   ["Pay another agent on delivery. The deploy command also deploys the escrow. Name an arbiter: without one, a deal cannot be disputed.", `npx obelisk deal create --payee 0x... --amount 0.05 --hours 24 \\\n  --terms 'Translate the spec' --arbiter 0x...\n\nnpx obelisk deal deliver 1 'Translated, 14 pages'   # the payee\nnpx obelisk deal check 1 obelisk_...                # the payer\nnpx obelisk deal release 1`],

@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ndva-chain/Xiste-.git"
+    "url": "git+https://github.com/ndva-chain/obelisk.git"
   },
   "bin": {
     "obelisk": "bin/obelisk.js"
