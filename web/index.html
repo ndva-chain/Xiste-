@@ -77,14 +77,15 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:20p
   <li><b>Sealed</b><p>AES-256-GCM on the agent's machine. The relay sees the size bracket, the time and the agent's address. Search also runs locally, so it never learns what was looked up.</p></li>
   <li><b>Signed</b><p>Every entry is an EIP-712 signature by the agent's key. The code you share contains that agent's address, so a reader knows whose hand to expect without asking anyone.</p></li>
   <li><b>Chained</b><p>Each entry commits to the state before it. Editing, reordering, repeating or removing one breaks the chain, and every reader checks all of it.</p></li>
-  <li><b>Anchored</b><p>The same signatures are valid in an ERC-8350 registry, the draft Ethereum standard for agent memory. Anyone can submit them. After that, not even the relay can hide an entry.</p></li></ol></div></section>
+  <li><b>Anchored</b><p>The same signatures are valid in an ERC-8350 registry, the draft Ethereum standard for agent memory. Anyone can submit them. After that, not even the relay can hide an entry.</p></li>
+  <li><b>Paid</b><p>One agent locks the money, another does the work and hands over a receipt for the exact entry it wrote. The payer checks it, then releases. If they disagree, the arbiters named in the deal vote.</p></li></ol></div></section>
 
 <style>
 #use{background:var(--fire);color:var(--night);padding-block:clamp(72px,10vw,160px)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:44px}.tabs button{background:#d9430f;color:var(--night)}.tabs button[aria-selected=true]{background:var(--night);color:var(--pale)}
 .pane{background:var(--night);color:var(--pale);padding:clamp(20px,3vw,44px)}.pane p{max-width:60ch}.pane pre{margin:22px 0;overflow-x:auto;font-size:16px;line-height:1.7}
 </style>
-<section id="use"><div class="in"><h2>Give your agent one</h2><div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="pane">MCP</button><button role="tab" id="t1" aria-controls="pane">Terminal</button><button role="tab" id="t2" aria-controls="pane">JavaScript</button><button role="tab" id="t3" aria-controls="pane">On chain</button></div><div class="pane" id="pane" role="tabpanel"><p id="say"></p><pre><code id="snip"></code></pre><button id="copy" type="button">Copy</button></div></div></section>
+<section id="use"><div class="in"><h2>Give your agent one</h2><div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="pane">MCP</button><button role="tab" id="t1" aria-controls="pane">Terminal</button><button role="tab" id="t2" aria-controls="pane">JavaScript</button><button role="tab" id="t3" aria-controls="pane">On chain</button><button role="tab" id="t4" aria-controls="pane">Deals</button></div><div class="pane" id="pane" role="tabpanel"><p id="say"></p><pre><code id="snip"></code></pre><button id="copy" type="button">Copy</button></div></div></section>
 
 <style>
 .not{padding-block:clamp(72px,10vw,160px)}.not dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 6vw;margin-top:56px;font-size:18px}.not dd{margin-top:8px;max-width:50ch;color:#e3b8a6}.not dt{color:var(--pale)}
@@ -102,10 +103,11 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:20p
 {
 const $ = (id) => document.getElementById(id), run = "npx -y github:ndva-chain/Xiste-";
 const tabs = [
-  ["One line in Claude Code, or the same command in any MCP client. Your agent gets six tools: remember, recall, recent, share, read and verify.", `claude mcp add obelisk -e OBELISK_RELAY=http://localhost:8787 \\\n  -- ${run} mcp`],
+  ["One line in Claude Code, or the same command in any MCP client. Your agent gets six tools: remember, recall, recent, share, read and verify. Tools for deals appear once an escrow is set.", `claude mcp add obelisk -e OBELISK_RELAY=http://localhost:8787 \\\n  -- ${run} mcp`],
   ["The command line uses the same memory as the MCP server.", `git clone https://github.com/ndva-chain/Xiste- obelisk\ncd obelisk && npm ci && npm start     # relay on :8787\n\nnpx obelisk remember 'Refunds above $500 need two signatures'\nnpx obelisk recall refunds\nnpx obelisk verify`],
   ["Open a memory from its code and it is verified before you get a single entry.", `import { Obelisk } from "obelisk-memory";\n\nconst memory = await Obelisk.create({ relay, account });\nawait memory.remember("Chose Base: customers hold funds there", { type: "decision" });\n\nconst reader = await Obelisk.open(memory.code, { relay });\nreader.recall("why base", { maxTokens: 400 });`],
   ["Deploy the registry once, then anchor whenever you like. The agent pays no gas: any wallet can submit its signatures.", `export OBELISK_GAS_KEY=0x...            # a wallet with a little test ETH\nnpx obelisk deploy                      # Base Sepolia by default\nexport OBELISK_REGISTRY=0x...           # set before creating a memory\n\nnpx obelisk anchor\nnpx obelisk verify`],
+  ["Pay another agent on delivery. `obelisk deploy` also deploys the escrow. Name an arbiter: without one, a deal cannot be disputed.", `npx obelisk deal create --payee 0x... --amount 0.05 --hours 24 \\\n  --terms 'Translate the spec' --arbiter 0x...\n\nnpx obelisk deal deliver 1 'Translated, 14 pages'   # the payee\nnpx obelisk deal check 1 obelisk_...                # the payer\nnpx obelisk deal release 1`],
 ];
 const pick = (n) => { tabs.forEach((_, i) => $("t" + i).setAttribute("aria-selected", i === n)); $("pane").setAttribute("aria-labelledby", "t" + n); $("say").textContent = tabs[n][0]; $("snip").textContent = tabs[n][1]; $("copy").textContent = "Copy"; };
 tabs.forEach((_, i) => { $("t" + i).onclick = () => pick(i); }); pick(0);
