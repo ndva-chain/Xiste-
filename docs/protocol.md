@@ -1,54 +1,69 @@
 # Protocol
 
-Version 1. Everything here is implemented in [`src/core.js`](../src/core.js) with WebCrypto only.
+An Obelisk memory is an append-only log. The rules that decide whether an entry is valid live in two places that must agree: [`src/protocol.js`](../src/protocol.js) and [`contracts/ObeliskRegistry.sol`](../contracts/ObeliskRegistry.sol). The relay, every reader and the chain apply the same ones.
+
+They follow the [ERC-8350 draft](https://eips.ethereum.org/EIPS/eip-8350), *Agent Memory State Registry*.
 
 ## Code
 
-`xiste_` followed by 32 random bytes in base64url. It is the only secret needed to read.
+`obelisk_` then 52 bytes in base64url: 32 secret bytes, then the 20-byte address of the agent that writes.
 
-Two values are derived from it with HKDF-SHA-256, salt `xiste/v1`:
+HKDF-SHA-256 over the secret, with salt `obelisk/v1`, gives:
 
-| Value | info | Length | Who knows it |
-| --- | --- | --- | --- |
-| id | `id` | 128 bits | client and relay |
-| key | `key` | 256 bits | client only |
+| info | Result |
+| --- | --- |
+| `space` | the 32-byte ERC-8350 salt |
+| `key` | the AES-256 key |
 
-The id says nothing about the key: both come out of HKDF with different `info`.
+`spaceId = deriveSpaceId(address, salt)`, so a reader computes the space from the code alone. Another writer means another space: a relay cannot answer with someone else's log.
 
-## Envelope
+## Entry
 
-1. JSON, UTF-8, at most 1 MiB
-2. raw DEFLATE
-3. 4-byte big-endian length, then the compressed bytes, then zeros up to a power of two (1 KiB minimum)
-4. AES-256-GCM with a fresh random 96-bit IV and `xiste/v1|<id>` as additional data
+1. JSON `{ type, text, tags, at }`, at most 256 KiB
+2. raw DEFLATE, 4-byte length in front, zeros up to a power of two (256 bytes minimum)
+3. AES-256-GCM, random 96-bit IV, additional data `obelisk/v1|<spaceId>|<sequence>`
 
-Stored bytes: `version (1) | iv (12) | ciphertext | tag (16)`, at most 512 KiB.
+Stored bytes: `version (1) | iv (12) | ciphertext | tag (16)`.
 
-The padding hides the size inside its bucket. The additional data ties an envelope to its id, so a relay cannot swap one for another. It can still serve an **older** version of the same envelope after an update: compare `updatedAt` if that matters to you, though a dishonest relay can lie about it.
+These bytes are the ERC-8350 payload:
+
+| Field | Value |
+| --- | --- |
+| `sequence` | previous + 1, starting at 1 |
+| `prevStateRoot` | state root after the previous entry, zero for the first |
+| `deltaCommitment` | the ERC's baseline formula over the sealed bytes, salt zero |
+| `profileId` | `keccak256("obelisk.sealed-entry.v1")` |
+| `provenanceCommitment`, `locatorCommitment` | zero (absent) |
+
+The payload is ciphertext, so its hash gives nothing to guess and needs no secret salt. It also means anyone can check a log without being able to read it.
+
+The agent signs the `ExperienceDelta` with EIP-712, in the domain of the registry chosen when the memory was created. Signatures must be 65 bytes, low-s, with v 27 or 28.
+
+## What a reader checks
+
+1. The space id matches the address in the code, and its registration is signed by that address
+2. For each entry: sequence, previous root, commitment to the bytes received, signature
+3. Decryption, bound to the space and the sequence
+4. The relay never announces fewer entries than were already seen
+5. With an RPC: the registry's head is part of this log, at the same sequence and root
+
+Step 5 is what catches a relay hiding recent entries from someone who has never read the log before. Entries added after the last anchor do not have that protection.
 
 ## HTTP API
 
 | Request | Auth | Result |
 | --- | --- | --- |
-| `POST /v1/letters` `{ id, data, ttl?, maxReads?, price?, payTo? }` | owner token | `201 { id, expiresAt }` |
-| `GET /v1/letters/:id` | none, or payment | `200 { data, size, updatedAt, expiresAt, readsLeft, price }` |
-| `GET /v1/letters/:id/info` | none | the same without `data`, and uses no read |
-| `PUT /v1/letters/:id` `{ data }` | owner token | `200 { updated, expiresAt }` |
-| `DELETE /v1/letters/:id` | owner token | `200 { revoked }` |
+| `POST /v1/spaces` `{ space, terms }` | registration and terms signatures | `201 { space, head, price, expiresAt }` |
+| `GET /v1/spaces/:id` | none | the same |
+| `GET /v1/spaces/:id/entries?after=n` | none, payment, pass or owner | `200 { head, entries, pass? }`, 100 per page |
+| `POST /v1/spaces/:id/entries` `{ delta, signature, data }` | the entry's signature | `201 { head }` |
+| `DELETE /v1/spaces/:id` | owner | `200 { deleted }` |
 | `GET /health` | none | `200 { ok, network }` |
 
-- `ttl` is in seconds, from 60 to 31536000. Default: 30 days.
-- The owner token is created by the client and sent as `Authorization: Bearer`. The relay stores its SHA-256.
-- `maxReads` cannot be combined with `price`.
-- Errors are `{ "error": "..." }`.
+- **409**: the log moved on. Sync, sign again on top of it.
+- **Owner**: header `x-obelisk-access: <deadline>.<signature>`, an EIP-712 `Access` message valid for two minutes and one action.
+- **Expiry**: `ttl` seconds after the last entry.
 
 ## Payment
 
-[x402](https://github.com/x402-foundation/x402) version 2, `exact` scheme, USDC.
-
-1. `GET` returns `402` with the terms in `PAYMENT-REQUIRED`
-2. the client signs that transfer (EIP-3009) and repeats the request with `PAYMENT-SIGNATURE`
-3. the relay checks that the terms match, then calls the facilitator's `/verify` and `/settle`
-4. only a settled payment releases the envelope, with the receipt in `PAYMENT-RESPONSE`
-
-Sending the same signed payment for the same envelope again returns it without a second charge, so a lost response costs nothing.
+[x402](https://github.com/x402-foundation/x402) version 2, `exact` scheme, USDC. A settled payment returns the entries and a one-hour pass (`x-obelisk-pass`) for the following pages. Repeating the same signed payment within that hour returns the same thing without a second charge.
