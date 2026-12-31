@@ -28,7 +28,7 @@ export function challenge({ reqs, url, error }) {
   const body = {
     x402Version: 2,
     error,
-    resource: { url, description: "Sealed agent memory", mimeType: "application/json" },
+    resource: { url, description: "Verified agent memory", mimeType: "application/json" },
     accepts: [reqs],
   };
   return { header: encode(body), body };
