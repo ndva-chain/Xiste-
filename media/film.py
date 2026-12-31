@@ -28,7 +28,7 @@ for a, b in zip(CUTS, CUTS[1:]):
     subprocess.run(ff + ["-f", "concat", "-safe", "0", "-i", f"/tmp/list{a}.txt", "-vf", f"fps={FPS / STEP},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,tpad=stop_mode=clone:stop=12,scale={W}:{H}:flags=lanczos", "-frames:v", str(b - a), "-start_number", str(a), "/tmp/i%04d.png"], check=True)
 
 ease = lambda x: 1 - (1 - np.clip(x, 0, 1)) ** 4
-TITLES = [(12, 104, ["What", "did your", "agent", "know?"], 84), (122, 212, ["Every", "memory", "signed."], 1340), (228, 302, ["Every", "change", "provable."], 1390), (322, 416, ["One", "for every", "agent."], 84)]
+TITLES = [(12, 104, ["What", "did your", "agent", "know?"], 84), (122, 212, ["Every", "memory", "signed."], 1340), (256, 306, ["Every", "change", "provable."], 1356), (322, 416, ["One", "for every", "agent."], 84)]
 
 
 def text(im, lines, n, first, last, size, x, y, color):
