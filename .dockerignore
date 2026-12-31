@@ -3,6 +3,7 @@ node_modules
 .github
 test
 docs
+media
+dist
 *.db*
 .env*
-media
