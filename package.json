@@ -1,31 +1,38 @@
 {
-  "name": "xiste",
-  "version": "0.1.0",
-  "description": "Sealed memory for AI agents: end-to-end encrypted handoffs, over MCP, with optional x402 pricing",
+  "name": "obelisk-memory",
+  "version": "0.2.0",
+  "description": "Memory AI agents can prove: encrypted, signed, chained entries, anchored on Ethereum with ERC-8350, over MCP",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ndva-chain/Xiste-.git"
+  },
   "bin": {
-    "xiste": "bin/xiste.js"
+    "obelisk": "bin/obelisk.js"
   },
   "exports": {
-    ".": "./src/client.js",
-    "./core": "./src/core.js",
+    ".": "./src/index.js",
+    "./anchor": "./src/anchor.js",
     "./pay": "./src/pay.js",
     "./relay": "./src/server.js"
   },
   "files": [
     "bin",
     "src",
-    "web"
+    "contracts",
+    "dist"
   ],
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning bin/xiste.js serve",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
-    "lint": "biome check src bin test examples web/form.js",
-    "demo": "node --disable-warning=ExperimentalWarning examples/handoff.js"
+    "compile": "node scripts/compile.js",
+    "build": "node scripts/build.js",
+    "start": "npm run build && node --disable-warning=ExperimentalWarning bin/obelisk.js serve",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=2 test/*.test.js",
+    "lint": "biome check src bin test scripts examples web/demo.js web/glyphs.js",
+    "demo": "node --disable-warning=ExperimentalWarning examples/two-agents.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -34,14 +41,14 @@
     "viem": "^2.58.18",
     "zod": "^4.6.7"
   },
-  "devDependencies": {
-    "@biomejs/biome": "^2.6.12"
-  },
   "overrides": {
-    "ws": "^8.23.4"
+    "ws": "^8.23.4",
+    "tmp": "^0.2.7"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ndva-chain/Xiste-.git"
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@foundry-rs/anvil": "^1.7.1",
+    "esbuild": "^0.28.2",
+    "solc": "^0.8.30"
   }
 }
